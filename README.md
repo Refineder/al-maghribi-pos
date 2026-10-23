@@ -1,13 +1,48 @@
 # Al-Maghribi Cafe — Management System / POS
 
-A complete web-based Cafe Management System with Point of Sale, room management,
-invoice generation & printing, menu management, user management, reports and
-Excel export.
+A complete, production-grade **Cafe Management System with Point of Sale (POS)**,
+built for daily cashier operations and back-office management. The system manages
+cafe rooms, takes orders at the point of sale, tracks the full invoice lifecycle
+(open → paid → void), prints receipts and A4 invoices, and gives management
+live dashboards, financial reports and Excel exports.
 
-- **Frontend**: React 18 + Vite + TypeScript + Tailwind CSS + shadcn-style UI + TanStack Query/Table + React Hook Form + Zod
-- **Backend**: Node.js + Fastify 5 + TypeScript, REST API under `/api`
-- **Database**: PostgreSQL + Prisma ORM (versioned migrations, seed scripts)
-- **Exports**: ExcelJS (.xlsx) · **Tests**: Vitest (unit) + Playwright (E2E)
+The user interface is **Arabic-first (RTL) with full English support**, uses the
+Sudanese pound (SDG) by default, and runs on the Africa/Khartoum timezone — all
+configurable from the Settings page.
+
+## What it does
+
+- **Dashboard** — live KPIs (today's paid sales, paid invoice count, occupied
+  rooms, open bills), 14-day sales chart, best sellers, room activity
+- **Rooms / POS** — 10-room floor view with live occupancy; fast cashier screen
+  with searchable photo menu, category filters, quantity controls, discounts and
+  optional tax, Save / Save & Print / Payment / Void workflows
+- **Invoices** — searchable, filterable, paginated history with server-side
+  pagination; full detail view with reprint and permission-gated voiding
+- **Printing** — dedicated 80 mm thermal receipt and A4 invoice layouts with
+  proper print CSS; reprint never duplicates an invoice
+- **Menu management** — categories, items, photos (upload), prices, activation;
+  price changes are audited and never touch historical invoice snapshots
+- **Reports & Excel export** — daily/weekly/monthly/custom ranges; revenue by
+  payment time (Africa/Khartoum boundaries); best sellers, room and cashier
+  performance, payment-method breakdown, open & voided sections; one-click
+  multi-sheet `.xlsx` export with identical filters
+- **Users & security** — Admin / Manager / Cashier roles enforced on every API
+  route; Argon2id password hashing; DB-backed sessions in signed HttpOnly
+  cookies; login rate limiting; CSRF origin checks; audit log
+- **i18n** — Arabic (default, RTL) and English, instant switcher
+
+## Technology stack
+
+| Layer | Technologies |
+|---|---|
+| **Frontend** | React 18, Vite 6, TypeScript, Tailwind CSS (Spark Admin theme: forest + lime, Plus Jakarta Sans), shadcn-style components, TanStack Query + Table, React Hook Form + Zod, Recharts, i18next, Lucide icons |
+| **Backend** | Node.js 22, Fastify 5, TypeScript (ESM), REST API under `/api`, Zod validation, structured pino logging |
+| **Database** | PostgreSQL 18 (embedded binaries for dev, or Docker), Prisma 6 ORM with versioned migrations, seed scripts |
+| **Money & correctness** | Decimal(12,2) + decimal.js end-to-end, DB transaction-safe invoice numbering, partial unique index = one open bill per room |
+| **Exports** | ExcelJS (.xlsx workbooks: summary, invoices, items, rooms, payment methods) |
+| **Testing** | Vitest (unit: totals math, timezone boundaries, schemas) + Playwright (full cashier E2E flow) |
+| **Security tooling** | Semgrep (SAST), Gitleaks (secrets), pnpm audit (dependency CVEs) |
 
 ## Monorepo layout
 
