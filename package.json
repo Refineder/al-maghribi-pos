@@ -1,0 +1,25 @@
+{
+  "name": "al-maghribi-cafe",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Al-Maghribi Cafe Management System / POS",
+  "scripts": {
+    "dev": "pnpm -r --parallel run dev",
+    "build": "pnpm -r run build",
+    "typecheck": "pnpm -r run typecheck",
+    "test": "pnpm -r run test",
+    "db:start": "node scripts/dev-db.mjs start",
+    "db:stop": "node scripts/dev-db.mjs stop",
+    "db:migrate": "pnpm --filter @cafe/api run db:migrate",
+    "db:seed": "pnpm --filter @cafe/api run db:seed",
+    "db:setup": "node scripts/dev-db.mjs ensure && pnpm --filter @cafe/api run db:migrate:deploy && pnpm --filter @cafe/api run db:seed",
+    "seed:admin": "pnpm --filter @cafe/api run seed:admin"
+  },
+  "engines": {
+    "node": ">=20",
+    "pnpm": ">=9"
+  },
+  "devDependencies": {
+    "embedded-postgres": "^18.4.0-beta.17"
+  }
+}

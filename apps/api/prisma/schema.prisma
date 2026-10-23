@@ -1,0 +1,194 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  CASHIER
+  WAITER
+}
+
+enum Shift {
+  MORNING
+  NIGHT
+}
+
+enum InvoiceStatus {
+  OPEN
+  PAID
+  VOID
+}
+
+enum PaymentMethod {
+  CASH
+  BANKAK
+}
+
+model User {
+  id           String   @id @default(uuid())
+  username     String   @unique
+  name         String
+  passwordHash String
+  role         Role     @default(CASHIER)
+  shift        Shift?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sessions       Session[]
+  invoices       Invoice[]  @relation("CashierInvoices")
+  voidedInvoices Invoice[]  @relation("VoidedInvoices")
+  payments       Payment[]
+  auditLogs      AuditLog[]
+  morningRooms   Room[]     @relation("RoomMorningWaiter")
+  nightRooms     Room[]     @relation("RoomNightWaiter")
+}
+
+model Session {
+  id        String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Room {
+  id              String   @id @default(uuid())
+  roomNumber      Int      @unique
+  name            String
+  displayOrder    Int      @default(0)
+  isActive        Boolean  @default(true)
+  morningWaiterId String?
+  morningWaiter   User?    @relation("RoomMorningWaiter", fields: [morningWaiterId], references: [id])
+  nightWaiterId   String?
+  nightWaiter     User?    @relation("RoomNightWaiter", fields: [nightWaiterId], references: [id])
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  invoices Invoice[]
+
+  @@index([morningWaiterId])
+  @@index([nightWaiterId])
+}
+
+model MenuCategory {
+  id           String     @id @default(uuid())
+  name         String     @unique
+  displayOrder Int        @default(0)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  items MenuItem[]
+}
+
+model MenuItem {
+  id           String   @id @default(uuid())
+  categoryId   String
+  category     MenuCategory @relation(fields: [categoryId], references: [id])
+  name         String
+  description  String?
+  imageUrl     String?
+  price        Decimal  @db.Decimal(12, 2)
+  isActive     Boolean  @default(true)
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  invoiceItems InvoiceItem[]
+
+  @@index([categoryId, isActive])
+  @@index([name])
+}
+
+model Invoice {
+  id            String        @id @default(uuid())
+  invoiceNumber Int           @unique
+  roomId        String
+  room          Room          @relation(fields: [roomId], references: [id])
+  cashierId     String
+  cashier       User          @relation("CashierInvoices", fields: [cashierId], references: [id])
+  status        InvoiceStatus @default(OPEN)
+  subtotal      Decimal       @default(0) @db.Decimal(12, 2)
+  discountAmount Decimal      @default(0) @db.Decimal(12, 2)
+  taxAmount     Decimal       @default(0) @db.Decimal(12, 2)
+  total         Decimal       @default(0) @db.Decimal(12, 2)
+  paymentMethod PaymentMethod?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  paidAt        DateTime?
+  voidedAt      DateTime?
+  voidedById    String?
+  voidedBy      User?         @relation("VoidedInvoices", fields: [voidedById], references: [id])
+  voidReason    String?
+
+  items    InvoiceItem[]
+  payments Payment[]
+
+  @@index([status, createdAt])
+  @@index([paidAt])
+  @@index([roomId, status])
+  @@index([cashierId])
+}
+
+model InvoiceItem {
+  id               String   @id @default(uuid())
+  invoiceId        String
+  invoice          Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  menuItemId       String?
+  menuItem         MenuItem? @relation(fields: [menuItemId], references: [id])
+  itemNameSnapshot String
+  quantity         Int
+  unitPrice        Decimal  @db.Decimal(12, 2)
+  lineTotal        Decimal  @db.Decimal(12, 2)
+
+  @@index([invoiceId])
+  @@index([menuItemId])
+}
+
+model Payment {
+  id            String        @id @default(uuid())
+  invoiceId     String        @unique
+  invoice       Invoice       @relation(fields: [invoiceId], references: [id])
+  amount        Decimal       @db.Decimal(12, 2)
+  paymentMethod PaymentMethod
+  receivedById  String
+  receivedBy    User          @relation(fields: [receivedById], references: [id])
+  createdAt     DateTime      @default(now())
+
+  @@index([createdAt])
+  @@index([paymentMethod])
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id])
+  action     String
+  entityType String
+  entityId   String?
+  details    Json?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+model Counter {
+  key   String @id
+  value BigInt @default(0)
+}

@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+*.local
+.DS_Store
+.pgdata/
+.pgdata-test/
+playwright-report/
+test-results/
+coverage/
+*.tsbuildinfo
+apps/api/uploads/

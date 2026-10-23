@@ -1,0 +1,101 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Spark Admin theme: forest green + lime on warm gray-green canvas */
+    --background: 150 8% 96%;           /* #F4F6F5 */
+    --foreground: 150 26% 6%;           /* #0B130F */
+    --card: 0 0% 100%;
+    --card-foreground: 150 26% 6%;
+    --primary: 76 96% 48%;              /* lime #B4F105 */
+    --primary-foreground: 146 70% 6%;   /* forest #051C12 */
+    --secondary: 150 9% 91%;
+    --secondary-foreground: 150 26% 6%;
+    --muted: 140 12% 94%;
+    --muted-foreground: 150 8% 46%;     /* #6C7E75 */
+    --accent: 76 90% 88%;               /* lime tint */
+    --accent-foreground: 153 41% 17%;   /* #1A3E30 */
+    --destructive: 0 84% 60%;           /* #EF4444 */
+    --destructive-foreground: 0 0% 100%;
+    --border: 180 14% 93%;              /* #E9EFEF */
+    --input: 150 11% 86%;
+    --ring: 76 96% 42%;
+    --sidebar: 146 70% 6%;              /* deep forest #051C12 */
+    --sidebar-foreground: 146 9% 57%;   /* #879A91 */
+    --radius: 1.25rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "tnum";
+  }
+}
+
+/* ---------- Print styles ---------- */
+.print-area {
+  display: none;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    display: block;
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+@page {
+  margin: 8mm;
+}
+
+.receipt-80mm {
+  width: 72mm;
+  margin: 0 auto;
+  font-family: "Courier New", ui-monospace, monospace;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #000;
+}
+.receipt-80mm table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.receipt-80mm td,
+.receipt-80mm th {
+  padding: 1px 0;
+  vertical-align: top;
+}
+
+.a4-invoice {
+  max-width: 190mm;
+  margin: 0 auto;
+  color: #111;
+  font-size: 13px;
+}
+.a4-invoice table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.a4-invoice th,
+.a4-invoice td {
+  border: 1px solid #ccc;
+  padding: 6px 8px;
+}
