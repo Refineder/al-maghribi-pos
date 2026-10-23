@@ -215,3 +215,7 @@ demonstration products automatically.
 - [ ] Firewall: only 80/443 exposed; API/db ports internal
 - [ ] Log shipping/monitoring for the API process (e.g. journald, pino transport)
 - [ ] Review Settings: cafe name/contacts, currency, timezone, tax/discount rules
+
+---
+
+ignore me im new here
