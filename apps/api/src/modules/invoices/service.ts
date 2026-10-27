@@ -48,6 +48,7 @@ export function toInvoiceDetail(inv: InvoiceWithIncludes): InvoiceDetail {
     taxAmount: inv.taxAmount.toFixed(2),
     total: inv.total.toFixed(2),
     paymentMethod: inv.paymentMethod,
+    receiptImageUrl: inv.receiptImageUrl,
     items: inv.items.map(toItemDto),
     createdAt: inv.createdAt.toISOString(),
     updatedAt: inv.updatedAt.toISOString(),

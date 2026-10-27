@@ -155,7 +155,13 @@
     "paymentFailed": "فشل الدفع",
     "invoiceVoided": "تم إلغاء الفاتورة",
     "voidFailed": "فشل الإلغاء",
-    "loadFailed": "فشل تحميل الفاتورة"
+    "loadFailed": "فشل تحميل الفاتورة",
+    "receiptPhoto": "صورة الإيصال (اختياري)",
+    "attachReceipt": "التقط صورة / أرفق الإيصال",
+    "receiptHint": "على الأجهزة اللوحية والهواتف يفتح الكاميرا؛ على الكمبيوتر يفتح اختيار الملفات.",
+    "receiptTooLarge": "الصورة كبيرة جدًا (الحد الأقصى 8 ميغابايت)",
+    "receiptAttached": "تم إرفاق صورة الإيصال",
+    "receiptUploadFailed": "تم تسجيل الدفع، لكن فشل رفع صورة الإيصال"
   },
   "invoiceDetail": {
     "openInPos": "فتح في نقطة البيع",
@@ -179,7 +185,14 @@
     "unknown": "غير معروف",
     "notFound": "الفاتورة غير موجودة",
     "totalDesc": "الإجمالي {{total}}",
-    "roomLine": "غرفة {{number}} — {{name}} · {{cashier}}"
+    "roomLine": "غرفة {{number}} — {{name}} · {{cashier}}",
+    "receiptPhoto": "صورة الإيصال",
+    "receiptAdd": "التقط صورة / أرفق الإيصال",
+    "receiptReplace": "استبدال الصورة",
+    "receiptAttached": "تم إرفاق صورة الإيصال",
+    "receiptRemoved": "تم حذف صورة الإيصال",
+    "receiptFailed": "فشلت عملية صورة الإيصال",
+    "noReceipt": "لا توجد صورة إيصال مرفقة"
   },
   "invoices": {
     "title": "الفواتير",

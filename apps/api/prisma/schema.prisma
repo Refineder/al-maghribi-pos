@@ -122,6 +122,7 @@ model Invoice {
   taxAmount     Decimal       @default(0) @db.Decimal(12, 2)
   total         Decimal       @default(0) @db.Decimal(12, 2)
   paymentMethod PaymentMethod?
+  receiptImageUrl String?
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
   paidAt        DateTime?

@@ -11,6 +11,8 @@ import {
 import { parse } from "../../lib/validate.js";
 import { badRequest, notFound } from "../../lib/errors.js";
 import { isValidDateString } from "../../lib/time.js";
+import fs from "node:fs";
+import path from "node:path";
 import {
   createInvoice,
   listInclude,
@@ -105,5 +107,52 @@ export async function invoiceRoutes(app: FastifyInstance): Promise<void> {
     const { id } = request.params as { id: string };
     const input = parse(voidInvoiceSchema, request.body);
     return voidInvoice(app.prisma, id, input.reason, request.user!);
+  });
+
+  /* ---------- Receipt photo (captured at payment time) ---------- */
+
+  const RECEIPT_MIME_EXT: Record<string, string> = {
+    "image/jpeg": ".jpg",
+    "image/png": ".png",
+    "image/webp": ".webp",
+  };
+
+  app.post("/:id/receipt-image", { preHandler: [app.requireAuth] }, async (request) => {
+    const { id } = request.params as { id: string };
+    const invoice = await app.prisma.invoice.findUnique({ where: { id } });
+    if (!invoice) throw notFound("Invoice not found");
+    if (invoice.status === "VOID") throw badRequest("Cannot attach a receipt to a voided invoice");
+
+    const file = await request.file({ limits: { fileSize: 8 * 1024 * 1024 } });
+    if (!file) throw badRequest("No image file uploaded");
+    const ext = RECEIPT_MIME_EXT[file.mimetype];
+    if (!ext) throw badRequest("Only JPEG, PNG or WebP images are allowed");
+
+    const dir = path.resolve(process.cwd(), "uploads", "receipts");
+    fs.mkdirSync(dir, { recursive: true });
+    for (const e of Object.values(RECEIPT_MIME_EXT)) {
+      const old = path.join(dir, `${id}${e}`);
+      if (fs.existsSync(old)) fs.unlinkSync(old);
+    }
+    const buffer = await file.toBuffer().catch(() => null);
+    if (!buffer || buffer.length === 0) throw badRequest("Invalid or too large image (max 8 MB)");
+    fs.writeFileSync(path.join(dir, `${id}${ext}`), buffer);
+
+    const receiptImageUrl = `/api/uploads/receipts/${id}${ext}?v=${Date.now()}`;
+    await app.prisma.invoice.update({ where: { id }, data: { receiptImageUrl } });
+    return { id, receiptImageUrl };
+  });
+
+  app.delete("/:id/receipt-image", { preHandler: [app.requireAuth] }, async (request) => {
+    const { id } = request.params as { id: string };
+    const invoice = await app.prisma.invoice.findUnique({ where: { id } });
+    if (!invoice) throw notFound("Invoice not found");
+    const dir = path.resolve(process.cwd(), "uploads", "receipts");
+    for (const e of Object.values(RECEIPT_MIME_EXT)) {
+      const old = path.join(dir, `${id}${e}`);
+      if (fs.existsSync(old)) fs.unlinkSync(old);
+    }
+    await app.prisma.invoice.update({ where: { id }, data: { receiptImageUrl: null } });
+    return { ok: true };
   });
 }

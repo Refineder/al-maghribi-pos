@@ -155,7 +155,13 @@
     "paymentFailed": "Payment failed",
     "invoiceVoided": "Invoice voided",
     "voidFailed": "Void failed",
-    "loadFailed": "Failed to load invoice"
+    "loadFailed": "Failed to load invoice",
+    "receiptPhoto": "Receipt photo (optional)",
+    "attachReceipt": "Take photo / attach receipt",
+    "receiptHint": "On tablets and phones this opens the camera; on desktop it opens a file picker.",
+    "receiptTooLarge": "Image is too large (max 8 MB)",
+    "receiptAttached": "Receipt photo attached",
+    "receiptUploadFailed": "Payment recorded, but the receipt photo upload failed"
   },
   "invoiceDetail": {
     "openInPos": "Open in POS",
@@ -179,7 +185,14 @@
     "unknown": "unknown",
     "notFound": "Invoice not found",
     "totalDesc": "Total {{total}}",
-    "roomLine": "Room {{number}} — {{name}} · {{cashier}}"
+    "roomLine": "Room {{number}} — {{name}} · {{cashier}}",
+    "receiptPhoto": "Receipt photo",
+    "receiptAdd": "Take photo / attach receipt",
+    "receiptReplace": "Replace photo",
+    "receiptAttached": "Receipt photo attached",
+    "receiptRemoved": "Receipt photo removed",
+    "receiptFailed": "Receipt photo operation failed",
+    "noReceipt": "No receipt photo attached"
   },
   "invoices": {
     "title": "Invoices",

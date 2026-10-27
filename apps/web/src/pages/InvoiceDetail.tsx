@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Banknote, Loader2, X } from "lucide-react";
-import { useState } from "react";
+import { ArrowLeft, Banknote, Camera, Loader2, Trash2, X } from "lucide-react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -66,12 +66,35 @@ export default function InvoiceDetailPage() {
   const [method, setMethod] = useState<PaymentMethod>("CASH");
   const [voidOpen, setVoidOpen] = useState(false);
   const [voidReason, setVoidReason] = useState("");
+  const receiptInputRef = useRef<HTMLInputElement>(null);
 
   const invalidateAll = () => {
     queryClient.invalidateQueries({ queryKey: ["invoices"] });
     queryClient.invalidateQueries({ queryKey: ["rooms"] });
     queryClient.invalidateQueries({ queryKey: ["dashboard"] });
   };
+
+  const receiptUploadMutation = useMutation({
+    mutationFn: (file: File) => {
+      const fd = new FormData();
+      fd.append("file", file);
+      return api.upload(`/api/invoices/${id}/receipt-image`, fd);
+    },
+    onSuccess: () => {
+      toast.success(t("invoiceDetail.receiptAttached"));
+      invalidateAll();
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("invoiceDetail.receiptFailed")),
+  });
+
+  const receiptRemoveMutation = useMutation({
+    mutationFn: () => api.delete(`/api/invoices/${id}/receipt-image`),
+    onSuccess: () => {
+      toast.success(t("invoiceDetail.receiptRemoved"));
+      invalidateAll();
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("invoiceDetail.receiptFailed")),
+  });
 
   const payMutation = useMutation({
     mutationFn: (paymentMethod: PaymentMethod) =>
@@ -254,6 +277,82 @@ export default function InvoiceDetailPage() {
                   <span className="text-muted-foreground">{t("invoiceDetail.paymentMethod")}</span>
                   <span className="font-medium">{t(`payment.${invoice.paymentMethod}`)}</span>
                 </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">{t("invoiceDetail.receiptPhoto")}</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <input
+                ref={receiptInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                capture="environment"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (!f) return;
+                  if (f.size > 8 * 1024 * 1024) {
+                    toast.error(t("pos.receiptTooLarge"));
+                    e.target.value = "";
+                    return;
+                  }
+                  receiptUploadMutation.mutate(f);
+                  e.target.value = "";
+                }}
+              />
+              {invoice.receiptImageUrl ? (
+                <>
+                  <a href={invoice.receiptImageUrl} target="_blank" rel="noreferrer">
+                    <img
+                      src={invoice.receiptImageUrl}
+                      alt={t("invoiceDetail.receiptPhoto")}
+                      className="w-full rounded-md border object-contain"
+                    />
+                  </a>
+                  {invoice.status !== "VOID" && (
+                    <div className="flex gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="flex-1"
+                        disabled={receiptUploadMutation.isPending || receiptRemoveMutation.isPending}
+                        onClick={() => receiptInputRef.current?.click()}
+                      >
+                        <Camera />
+                        {t("invoiceDetail.receiptReplace")}
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="text-destructive hover:text-destructive"
+                        disabled={receiptUploadMutation.isPending || receiptRemoveMutation.isPending}
+                        onClick={() => receiptRemoveMutation.mutate()}
+                      >
+                        <Trash2 />
+                      </Button>
+                    </div>
+                  )}
+                </>
+              ) : invoice.status !== "VOID" ? (
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  disabled={receiptUploadMutation.isPending}
+                  onClick={() => receiptInputRef.current?.click()}
+                >
+                  {receiptUploadMutation.isPending ? (
+                    <Loader2 className="animate-spin" />
+                  ) : (
+                    <Camera />
+                  )}
+                  {t("invoiceDetail.receiptAdd")}
+                </Button>
+              ) : (
+                <p className="text-sm text-muted-foreground">{t("invoiceDetail.noReceipt")}</p>
               )}
             </CardContent>
           </Card>

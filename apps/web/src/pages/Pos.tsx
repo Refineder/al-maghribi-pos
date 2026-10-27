@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
   Banknote,
+  Camera,
   Loader2,
   Minus,
   Plus,
@@ -195,6 +196,22 @@ export default function Pos() {
 
   /* ---------------- Mutations ---------------- */
   const [printJob, setPrintJob] = useState<{ layout: ReceiptLayout } | null>(null);
+  const [receiptFile, setReceiptFile] = useState<File | null>(null);
+  const receiptInputRef = useRef<HTMLInputElement>(null);
+  const receiptPreview = useMemo(
+    () => (receiptFile ? URL.createObjectURL(receiptFile) : null),
+    [receiptFile],
+  );
+  useEffect(() => () => {
+    if (receiptPreview) URL.revokeObjectURL(receiptPreview);
+  }, [receiptPreview]);
+
+  const uploadReceipt = async () => {
+    if (!receiptFile) return;
+    const fd = new FormData();
+    fd.append("file", receiptFile);
+    await api.upload(`/api/invoices/${invoiceId}/receipt-image`, fd);
+  };
 
   const saveMutation = useMutation({
     mutationFn: (input: SaveInvoiceItemsInput) =>
@@ -232,9 +249,18 @@ export default function Pos() {
   const payMutation = useMutation({
     mutationFn: (paymentMethod: PaymentMethod) =>
       api.post<InvoiceDetail>(`/api/invoices/${invoiceId}/payments`, { paymentMethod }),
-    onSuccess: () => {
+    onSuccess: async () => {
       toast.success(t("pos.paymentRecorded"));
+      if (receiptFile) {
+        try {
+          await uploadReceipt();
+          toast.success(t("pos.receiptAttached"));
+        } catch (e) {
+          toast.error(e instanceof Error ? e.message : t("pos.receiptUploadFailed"));
+        }
+      }
       invalidateOps();
+      setReceiptFile(null);
       navigate("/rooms");
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : t("pos.paymentFailed")),
@@ -614,6 +640,59 @@ export default function Pos() {
                 ))}
               </SelectContent>
             </Select>
+          </div>
+          <div className="space-y-2">
+            <Label>{t("pos.receiptPhoto")}</Label>
+            <input
+              ref={receiptInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              capture="environment"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0] ?? null;
+                if (f && f.size > 8 * 1024 * 1024) {
+                  toast.error(t("pos.receiptTooLarge"));
+                  e.target.value = "";
+                  return;
+                }
+                setReceiptFile(f);
+              }}
+            />
+            {receiptPreview ? (
+              <div className="flex items-center gap-3 rounded-md border p-2">
+                <img
+                  src={receiptPreview}
+                  alt={t("pos.receiptPhoto")}
+                  className="h-16 w-16 rounded object-cover"
+                />
+                <div className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+                  {receiptFile?.name}
+                </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                  onClick={() => {
+                    setReceiptFile(null);
+                    if (receiptInputRef.current) receiptInputRef.current.value = "";
+                  }}
+                >
+                  <X />
+                </Button>
+              </div>
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                onClick={() => receiptInputRef.current?.click()}
+              >
+                <Camera />
+                {t("pos.attachReceipt")}
+              </Button>
+            )}
+            <p className="text-xs text-muted-foreground">{t("pos.receiptHint")}</p>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setPayOpen(false)} disabled={payMutation.isPending}>

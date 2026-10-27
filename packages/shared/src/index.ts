@@ -155,6 +155,7 @@ export interface InvoiceDetail {
   taxAmount: MoneyString;
   total: MoneyString;
   paymentMethod: PaymentMethod | null;
+  receiptImageUrl: string | null;
   items: InvoiceItemDto[];
   createdAt: string;
   updatedAt: string;
